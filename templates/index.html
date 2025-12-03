@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      MobileConfig Editor - Chỉnh sửa file MobileConfig chuyên nghiệp
+    </title>
+    <meta
+      name="description"
+      content="Công cụ chỉnh sửa file MobileConfig cho iOS/macOS. Đọc, chỉnh sửa và xuất file MobileConfig một cách dễ dàng."
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='fontawesome.min.css') }}"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1><i class="fas fa-mobile-alt"></i> MobileConfig Editor</h1>
+        <p class="subtitle">
+          Đọc, chỉnh sửa và xuất file MobileConfig cho iOS/macOS
+        </p>
+      </header>
+
+      <div class="main-content">
+        <!-- Upload Section -->
+        <div class="card upload-section" id="uploadSection">
+          <div class="card-header">
+            <h2><i class="fas fa-upload"></i> Tải lên file MobileConfig</h2>
+          </div>
+          <div class="card-body">
+            <div class="upload-area" id="uploadArea">
+              <i class="fas fa-cloud-upload-alt"></i>
+              <p>Kéo thả file vào đây hoặc click để chọn</p>
+              <p class="file-info">Chỉ chấp nhận file .mobileconfig</p>
+              <input type="file" id="fileInput" accept=".mobileconfig" hidden />
+              <button
+                class="btn btn-primary"
+                onclick="document.getElementById('fileInput').click()"
+              >
+                <i class="fas fa-folder-open"></i> Chọn file
+              </button>
+            </div>
+            <div class="file-info-display" id="fileInfo" style="display: none">
+              <p><i class="fas fa-file"></i> <span id="fileName"></span></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Editor Section -->
+        <div
+          class="card editor-section"
+          id="editorSection"
+          style="display: none"
+        >
+          <div class="card-header">
+            <h2><i class="fas fa-edit"></i> Chỉnh sửa MobileConfig</h2>
+            <div class="header-actions">
+              <button
+                class="btn btn-secondary btn-sm"
+                onclick="generateUUID()"
+                title="Tạo UUID mới"
+              >
+                <i class="fas fa-key"></i> UUID
+              </button>
+              <button class="btn btn-success btn-sm" onclick="saveFile()">
+                <i class="fas fa-save"></i> Lưu
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="resetEditor()">
+                <i class="fas fa-times"></i> Đóng
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- Tab Switcher -->
+            <div class="editor-tabs">
+              <button
+                class="tab-btn active"
+                onclick="switchEditorMode('form')"
+                id="formTabBtn"
+              >
+                <i class="fas fa-edit"></i> Form Editor
+              </button>
+              <button
+                class="tab-btn"
+                onclick="switchEditorMode('json')"
+                id="jsonTabBtn"
+              >
+                <i class="fas fa-code"></i> JSON Editor
+              </button>
+            </div>
+
+            <!-- Form Editor -->
+            <div id="formEditor" class="editor-content">
+              <div class="form-section">
+                <h3><i class="fas fa-info-circle"></i> Thông tin cơ bản</h3>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>Tên hiển thị (PayloadDisplayName)</label>
+                    <input
+                      type="text"
+                      id="formPayloadDisplayName"
+                      class="form-input"
+                      onchange="updateConfigFromForm()"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label>Mô tả (PayloadDescription)</label>
+                    <input
+                      type="text"
+                      id="formPayloadDescription"
+                      class="form-input"
+                      onchange="updateConfigFromForm()"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label>Payload Identifier</label>
+                    <input
+                      type="text"
+                      id="formPayloadIdentifier"
+                      class="form-input"
+                      onchange="updateConfigFromForm()"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label>Tổ chức (PayloadOrganization)</label>
+                    <input
+                      type="text"
+                      id="formPayloadOrganization"
+                      class="form-input"
+                      onchange="updateConfigFromForm()"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label>Phiên bản (PayloadVersion)</label>
+                    <input
+                      type="number"
+                      id="formPayloadVersion"
+                      class="form-input"
+                      onchange="updateConfigFromForm()"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label>Payload UUID</label>
+                    <div class="input-with-button">
+                      <input
+                        type="text"
+                        id="formPayloadUUID"
+                        class="form-input"
+                        onchange="updateConfigFromForm()"
+                      />
+                      <button
+                        class="btn btn-sm btn-outline"
+                        onclick="generateNewUUID('formPayloadUUID')"
+                        title="Tạo UUID mới"
+                      >
+                        <i class="fas fa-key"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label>Hạn sử dụng (PayloadExpirationDate)</label>
+                    <div class="input-with-button">
+                      <input
+                        type="datetime-local"
+                        id="formPayloadExpirationDate"
+                        class="form-input"
+                        onchange="updateConfigFromForm()"
+                      />
+                      <button
+                        class="btn btn-sm btn-danger"
+                        onclick="clearExpirationDate()"
+                        title="Xóa hạn sử dụng"
+                      >
+                        <i class="fas fa-times"></i>
+                      </button>
+                    </div>
+                    <small
+                      style="
+                        color: var(--text-secondary);
+                        margin-top: 5px;
+                        display: block;
+                      "
+                    >
+                      Profile sẽ bị vô hiệu hóa sau ngày này (nhưng không tự
+                      xóa)
+                    </small>
+                  </div>
+                  <div class="form-group">
+                    <label>Ngày tự động xóa (PayloadRemovalDate)</label>
+                    <div class="input-with-button">
+                      <input
+                        type="datetime-local"
+                        id="formPayloadRemovalDate"
+                        class="form-input"
+                        onchange="updateConfigFromForm()"
+                      />
+                      <button
+                        class="btn btn-sm btn-danger"
+                        onclick="clearRemovalDate()"
+                        title="Xóa ngày tự động xóa"
+                      >
+                        <i class="fas fa-times"></i>
+                      </button>
+                    </div>
+                    <small
+                      style="
+                        color: var(--text-secondary);
+                        margin-top: 5px;
+                        display: block;
+                      "
+                    >
+                      <i class="fas fa-info-circle"></i> Profile sẽ tự động bị
+                      xóa khỏi thiết bị sau ngày này
+                    </small>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Signature Info Section -->
+              <div
+                class="form-section"
+                id="signatureSection"
+                style="display: none"
+              >
+                <h3><i class="fas fa-certificate"></i> Thông tin chữ ký số</h3>
+                <div id="signatureInfo">
+                  <p style="color: var(--text-secondary)">
+                    Đang tải thông tin...
+                  </p>
+                </div>
+                <div
+                  class="signature-note"
+                  style="
+                    margin-top: 15px;
+                    padding: 12px;
+                    background: #e3f2fd;
+                    border-radius: 6px;
+                    border-left: 4px solid #2196f3;
+                  "
+                >
+                  <p style="margin: 0; color: #1565c0; font-size: 0.9em">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Lưu ý:</strong> Chữ ký số không thể "sửa" trực tiếp
+                    vì nó là hash mã hóa của dữ liệu. Khi bạn chỉnh sửa nội dung
+                    MobileConfig, chữ ký sẽ không còn hợp lệ. Bạn cần ký lại
+                    file sau khi chỉnh sửa bằng script
+                    <code>sign_mobileconfig.sh</code> trên macOS.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Payloads Section -->
+              <div class="form-section" id="payloadsSection">
+                <h3><i class="fas fa-list"></i> Payloads</h3>
+                <div id="payloadsList"></div>
+              </div>
+            </div>
+
+            <!-- JSON Editor -->
+            <div id="jsonEditor" class="editor-content" style="display: none">
+              <div class="editor-toolbar">
+                <div class="toolbar-group">
+                  <button class="btn btn-sm btn-outline" onclick="formatJSON()">
+                    <i class="fas fa-indent"></i> Format JSON
+                  </button>
+                  <button class="btn btn-sm btn-outline" onclick="minifyJSON()">
+                    <i class="fas fa-compress"></i> Minify
+                  </button>
+                  <button
+                    class="btn btn-sm btn-outline"
+                    onclick="validateJSON()"
+                  >
+                    <i class="fas fa-check-circle"></i> Validate
+                  </button>
+                </div>
+                <div class="toolbar-group">
+                  <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Tìm kiếm..."
+                    class="search-input"
+                  />
+                  <button class="btn btn-sm btn-outline" onclick="searchJSON()">
+                    <i class="fas fa-search"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="editor-wrapper">
+                <textarea
+                  id="jsonEditorTextarea"
+                  class="json-editor"
+                ></textarea>
+              </div>
+              <div class="editor-status">
+                <span id="editorStatus" class="status-text"></span>
+                <span id="lineCount" class="line-count"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Download Section -->
+        <div
+          class="card download-section"
+          id="downloadSection"
+          style="display: none"
+        >
+          <div class="card-header">
+            <h2><i class="fas fa-download"></i> Tải xuống file</h2>
+          </div>
+          <div class="card-body">
+            <div class="success-message">
+              <i class="fas fa-check-circle"></i>
+              <p>File đã được lưu thành công!</p>
+
+              <!-- File Size Comparison -->
+              <div
+                class="file-size-comparison"
+                id="fileSizeComparison"
+                style="display: none"
+              >
+                <div class="size-item">
+                  <span class="size-label">File gốc:</span>
+                  <span class="size-value" id="originalSize">-</span>
+                </div>
+                <div class="size-item">
+                  <span class="size-label">File export:</span>
+                  <span class="size-value" id="outputSize">-</span>
+                </div>
+                <div class="size-change" id="sizeChange">
+                  <i class="fas fa-arrow-right"></i>
+                  <span id="sizeChangeText">-</span>
+                </div>
+              </div>
+
+              <div class="download-buttons">
+                <button class="btn btn-primary" onclick="downloadFile()">
+                  <i class="fas fa-download"></i> Tải xuống file đã chỉnh sửa
+                </button>
+                <button
+                  class="btn btn-outline"
+                  onclick="downloadOriginal()"
+                  id="downloadOriginalBtn"
+                  style="display: none"
+                >
+                  <i class="fas fa-file-download"></i> Tải xuống file gốc (có
+                  chữ ký)
+                </button>
+              </div>
+              <div
+                class="signing-notice"
+                style="
+                  margin-top: 20px;
+                  padding: 15px;
+                  background: #fff3cd;
+                  border-radius: 8px;
+                  border-left: 4px solid #ffc107;
+                "
+              >
+                <p style="margin: 0; color: #856404; margin-bottom: 10px">
+                  <i class="fas fa-info-circle"></i>
+                  <strong>Lưu ý:</strong> File này chưa được ký số. Để hiển thị
+                  "Đã xác minh" khi cài đặt, bạn cần ký số file trên macOS bằng
+                  script
+                  <code>sign_mobileconfig.sh</code>
+                </p>
+                <p
+                  style="
+                    margin: 0;
+                    color: #856404;
+                    font-size: 0.9em;
+                    margin-top: 10px;
+                  "
+                >
+                  <i class="fas fa-exclamation-triangle"></i>
+                  <strong>Về kích thước file:</strong> Nếu file gốc được ký số
+                  (CMS signed), file sau khi lưu sẽ nhỏ hơn vì chỉ giữ lại
+                  payload (dữ liệu cấu hình) và không bao gồm chữ ký số. Đây là
+                  hành vi bình thường.
+                </p>
+                <p
+                  style="
+                    margin: 0;
+                    color: #856404;
+                    font-size: 0.9em;
+                    margin-top: 10px;
+                  "
+                >
+                  <i class="fas fa-question-circle"></i>
+                  <strong>Giữ lại chữ ký:</strong> Không thể giữ lại chữ ký số
+                  khi chỉnh sửa vì chữ ký là hash mã hóa của dữ liệu gốc. Bạn có
+                  thể tải xuống file gốc (có chữ ký) ở trên nếu cần.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading Overlay -->
+      <div class="loading-overlay" id="loadingOverlay" style="display: none">
+        <div class="spinner"></div>
+        <p>Đang xử lý...</p>
+      </div>
+
+      <!-- Alert Messages -->
+      <div id="alertContainer"></div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+  </body>
+</html>
